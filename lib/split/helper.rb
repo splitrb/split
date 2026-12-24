@@ -121,7 +121,10 @@ module Split
     end
 
     def override_alternative_by_params(experiment_name)
-      params_present? && params[OVERRIDE_PARAM_NAME] && params[OVERRIDE_PARAM_NAME][experiment_name]
+      return unless params_present?
+
+      experiments = params[OVERRIDE_PARAM_NAME]
+      experiments[experiment_name] if experiments.respond_to?(:key?)
     end
 
     def override_alternative_by_cookies(experiment_name)

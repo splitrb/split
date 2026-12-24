@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require "action_controller"
 
 # TODO change some of these tests to use Rack::Test
 
@@ -121,6 +122,12 @@ describe Split::Helper do
       expect(alternative).to eq("red")
     end
 
+    it "should allow the alternative to be forced by Rails params" do
+      @params = ActionController::Parameters.new("ab_test" => { "link_color" => "red" })
+
+      expect(ab_test("link_color", "blue", "red")).to eq("red")
+    end
+
     it "should not allow an arbitrary alternative" do
       @params = { "ab_test" => { "link_color" => "pink" } }
       alternative = ab_test("link_color", "blue")
@@ -150,6 +157,14 @@ describe Split::Helper do
 
     it "should ignore a split_override cookie holding null" do
       @request = build_request(cookies: { "split_override" => "null" })
+
+      alternative = ab_test("link_color", "blue", "red")
+      expect(ab_user["link_color"]).to eq(alternative)
+      expect { ab_finished("link_color") }.not_to raise_error
+    end
+
+    it "should ignore an ab_test param that is not a hash" do
+      @params = { "ab_test" => ["red"] }
 
       alternative = ab_test("link_color", "blue", "red")
       expect(ab_user["link_color"]).to eq(alternative)
