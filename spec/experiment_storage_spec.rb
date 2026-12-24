@@ -48,7 +48,7 @@ describe Split::ExperimentStorage do
     it "loads an experiment from the configuration" do
       stored_data = config_store.load
       stored_data[:alternatives].map! { |alternative| alternative.name }
-      expect(stored_data).to match(experiment)
+      expect(stored_data).to match(experiment.merge(algorithm: Split::Algorithms::WeightedSample))
     end
 
     it "checks if an experiment exists on the configuration" do

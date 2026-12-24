@@ -96,7 +96,7 @@ module Split
 
       stored_data = @redis_storage.load
       if stored_data[:resettable] != resettable.to_s ||
-         stored_data[:algorithm] != algorithm.to_s
+         stored_data[:algorithm].to_s != algorithm.to_s
         redis.hmset(experiment_config_key, :resettable, resettable.to_s,
                                            :algorithm, algorithm.to_s)
         @redis_storage.reload

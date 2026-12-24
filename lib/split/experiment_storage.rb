@@ -115,7 +115,7 @@ module Split
 
         {
           resettable: config[:resettable],
-          algorithm: config[:algorithm],
+          algorithm: Split.configuration.find_algorithm(config[:algorithm]),
           alternatives: build_alternatives(raw_alternatives),
           goals: raw_goals,
           metadata: parse_metadata(raw_metadata)

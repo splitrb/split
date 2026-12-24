@@ -269,4 +269,24 @@ describe Split::Configuration do
       end
     end
   end
+
+  describe "#find_algorithm" do
+    it "finds the built-in algorithms" do
+      [Split::Algorithms::BlockRandomization, Split::Algorithms::WeightedSample, Split::Algorithms::Whiplash].each do |algorithm|
+        expect(@config.find_algorithm(algorithm.to_s)).to eq(algorithm)
+      end
+    end
+
+    it "finds the algorithms set for an experiment" do
+      first_algorithm = stub_const("FirstAlgorithm", Module.new)
+      second_algorithm = stub_const("SecondAlgorithm", Module.new)
+      @config.experiments = {
+        link_color: { alternatives: ["blue", "red"], algorithm: "FirstAlgorithm" },
+        button_color: { alternatives: ["blue", "red"], algorithm: "::SecondAlgorithm" }
+      }
+
+      expect(@config.find_algorithm("FirstAlgorithm")).to eq(first_algorithm)
+      expect(@config.find_algorithm("SecondAlgorithm")).to eq(second_algorithm)
+    end
+  end
 end

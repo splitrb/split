@@ -4,6 +4,12 @@ module Split
   class Configuration
     DEFAULT_DASHBOARD_PAGINATION_PER_PAGE = 10
 
+    BUILT_IN_ALGORITHMS = [
+      Split::Algorithms::BlockRandomization,
+      Split::Algorithms::WeightedSample,
+      Split::Algorithms::Whiplash
+    ].to_h { |algorithm| [algorithm.name, algorithm] }.freeze
+
     attr_accessor :ignore_ip_addresses
     attr_accessor :ignore_filter
     attr_accessor :db_failover
@@ -130,6 +136,12 @@ module Split
       @experiments = experiments
     end
 
+    def find_algorithm(name)
+      return BUILT_IN_ALGORITHMS[name] if BUILT_IN_ALGORITHMS.key?(name)
+
+      name.constantize if configured_algorithms.any? { |algorithm| algorithm.to_s.delete_prefix("::") == name }
+    end
+
     def disabled?
       !enabled
     end
@@ -249,6 +261,10 @@ module Split
     end
 
     private
+      def configured_algorithms
+        [algorithm, *experiments&.values&.map { |settings| value_for(settings, :algorithm) }].compact
+      end
+
       def value_for(hash, key)
         if hash.kind_of?(Hash)
           hash.has_key?(key.to_s) ? hash[key.to_s] : hash[key.to_sym]
