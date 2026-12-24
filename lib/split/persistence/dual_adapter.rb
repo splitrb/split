@@ -77,7 +77,9 @@ module Split
         end
 
         def decrement_participation(key, value)
-          Split.redis.hincrby("#{key}:#{value}", "participant_count", -1)
+          experiment = ExperimentCatalog.find(key.to_s.sub(/:\d+\z/, ""))
+          alternative = experiment && experiment[value]
+          Split.redis.hincrby(alternative.key, "participant_count", -1) if alternative
         end
     end
   end

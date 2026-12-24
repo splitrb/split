@@ -160,6 +160,51 @@ describe Split::Persistence::DualAdapter do
     end
   end
 
+  describe "a stale experiment with older alternatives in the split cookie" do
+    let(:experiment) { Split::ExperimentCatalog.find_or_create("link_color", "blue", "red") }
+    let(:logged_out_adapter_instance) { {} }
+
+    subject do
+      described_class.with_config(
+        logged_in: lambda { |context| false },
+        logged_in_adapter: logged_in_adapter,
+        logged_out_adapter: logged_out_adapter,
+        fallback_to_logged_out_adapter: true
+      ).new(context)
+    end
+
+    before { experiment["red"].participant_count = 5 }
+
+    it "decrements the previous alternative" do
+      logged_out_adapter_instance["link_color"] = "red"
+      subject["link_color"] = "blue"
+
+      expect(experiment["red"].participant_count).to eq(4)
+    end
+
+    it "decrements the previous alternative of a versioned experiment" do
+      experiment.increment_version
+      logged_out_adapter_instance[experiment.key] = "red"
+      subject[experiment.key] = "blue"
+
+      expect(experiment["red"].participant_count).to eq(4)
+    end
+
+    it "ignores alternatives that do not exist" do
+      logged_out_adapter_instance["link_color"] = "pink"
+      subject["link_color"] = "blue"
+
+      expect(Split.redis.exists?("link_color:pink")).to be(false)
+    end
+
+    it "ignores experiments that do not exist" do
+      logged_out_adapter_instance["missing"] = "red"
+      subject["missing"] = "blue"
+
+      expect(Split.redis.exists?("missing:red")).to be(false)
+    end
+  end
+
   describe "when errors in config" do
     before { described_class.config.clear }
     let(:some_proc) { -> { } }
