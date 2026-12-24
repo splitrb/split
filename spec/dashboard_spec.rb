@@ -96,6 +96,12 @@ describe Split::Dashboard do
         expect(last_response.body).to include("Reset Data")
       end
     end
+
+    it "returns 404 when the experiment does not exist" do
+      post "/start?experiment=invalid_experiment"
+
+      expect(last_response.status).to eq(404)
+    end
   end
 
   describe "force alternative" do
@@ -142,6 +148,12 @@ describe Split::Dashboard do
         get "/my_experiment?experiment=#{experiment.name}"
         expect(last_response.body).to include("blue")
       end
+    end
+
+    it "returns 404 when the experiment does not exist" do
+      post "/force_alternative?experiment=invalid_experiment", alternative: "blue"
+
+      expect(last_response.status).to eq(404)
     end
   end
 
@@ -285,6 +297,12 @@ describe Split::Dashboard do
       expect(red_link.participant_count).to eq(5)
       expect(blue_link.participant_count).to eq(7)
     end
+
+    it "returns 404 when the experiment does not exist" do
+      post "/reopen?experiment=invalid_experiment"
+
+      expect(last_response.status).to eq(404)
+    end
   end
 
   describe "update cohorting" do
@@ -306,6 +324,12 @@ describe Split::Dashboard do
       post "/update_cohorting?experiment=#{experiment.name}", { "cohorting_action": "other" }
 
       expect(experiment.cohorting_disabled?).to eq previous_value
+    end
+
+    it "returns 404 when the experiment does not exist" do
+      post "/update_cohorting?experiment=invalid_experiment", { "cohorting_action": "disable" }
+
+      expect(last_response.status).to eq(404)
     end
   end
 
@@ -357,10 +381,22 @@ describe Split::Dashboard do
     expect(experiment.winner).to be_nil
   end
 
+  it "should not reset an experiment that does not exist" do
+    post "/reset?experiment=invalid_experiment"
+
+    expect(last_response.status).to eq(404)
+  end
+
   it "should delete an experiment" do
     delete "/experiment?experiment=#{experiment.name}"
     expect(last_response).to be_redirect
     expect(Split::ExperimentCatalog.find(experiment.name)).to be_nil
+  end
+
+  it "should not delete an experiment that does not exist" do
+    delete "/experiment?experiment=invalid_experiment"
+
+    expect(last_response.status).to eq(404)
   end
 
   it "should mark an alternative as the winner" do
@@ -369,6 +405,12 @@ describe Split::Dashboard do
 
     expect(last_response).to be_redirect
     expect(experiment.winner.name).to eq("red")
+  end
+
+  it "should not mark a winner when the experiment does not exist" do
+    post "/experiment?experiment=invalid_experiment", alternative: "red"
+
+    expect(last_response.status).to eq(404)
   end
 
   it "should display the start date" do

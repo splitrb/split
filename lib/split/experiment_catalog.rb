@@ -29,6 +29,10 @@ module Split
       Experiment.find(name)
     end
 
+    def self.find!(name)
+      find(name) if Split.redis.sismember(:experiments, name)
+    end
+
     def self.find_or_initialize(metric_descriptor, control = nil, *alternatives)
       # Check if array is passed to ab_test
       # e.g. ab_test('name', ['Alt 1', 'Alt 2', 'Alt 3'])

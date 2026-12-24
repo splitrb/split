@@ -42,7 +42,7 @@ module Split
     end
 
     post "/force_alternative" do
-      experiment = Split::ExperimentCatalog.find(params[:experiment])
+      experiment = find_experiment
       alternative = Split::Alternative.new(params[:alternative], experiment.name)
 
       write_overrides(active_overrides.merge(experiment.name => alternative.name))
@@ -65,32 +65,32 @@ module Split
     end
 
     post "/experiment" do
-      @experiment = Split::ExperimentCatalog.find(params[:experiment])
+      @experiment = find_experiment
       @alternative = Split::Alternative.new(params[:alternative], params[:experiment])
       @experiment.winner = @alternative.name
       redirect url("/")
     end
 
     post "/start" do
-      @experiment = Split::ExperimentCatalog.find(params[:experiment])
+      @experiment = find_experiment
       @experiment.start
       redirect url("/")
     end
 
     post "/reset" do
-      @experiment = Split::ExperimentCatalog.find(params[:experiment])
+      @experiment = find_experiment
       @experiment.reset
       redirect url("/")
     end
 
     post "/reopen" do
-      @experiment = Split::ExperimentCatalog.find(params[:experiment])
+      @experiment = find_experiment
       @experiment.reset_winner
       redirect url("/")
     end
 
     post "/update_cohorting" do
-      @experiment = Split::ExperimentCatalog.find(params[:experiment])
+      @experiment = find_experiment
       case params[:cohorting_action].downcase
       when "enable"
         @experiment.enable_cohorting
@@ -101,7 +101,7 @@ module Split
     end
 
     delete "/experiment" do
-      @experiment = Split::ExperimentCatalog.find(params[:experiment])
+      @experiment = find_experiment
       @experiment.delete
       redirect url("/")
     end
