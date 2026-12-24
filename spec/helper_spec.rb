@@ -1146,6 +1146,16 @@ describe Split::Helper do
                 "shared/#{alternative}"
               end).to eq("shared/red")
             end
+
+            it "should use the first alternative when the param is an unknown alternative" do
+              @params = { "ab_test" => { "link_color" => "pink" } }
+              expect(ab_test("link_color", "blue", "red")).to eq("blue")
+            end
+
+            it "should use the first alternative when the cookie holds an unknown alternative" do
+              @request = build_request(cookies: { "split_override" => { "link_color" => "pink" }.to_json })
+              expect(ab_test("link_color", "blue", "red")).to eq("blue")
+            end
           end
         end
 

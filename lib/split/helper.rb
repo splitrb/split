@@ -25,7 +25,7 @@ module Split
         Split.configuration.db_failover_on_db_error.call(e)
 
         if Split.configuration.db_failover_allow_parameter_override
-          alternative = override_alternative(experiment.name) if override_present?(experiment.name)
+          alternative = experiment[override_alternative(experiment.name)]&.name
           alternative = control_variable(experiment.control) if split_generically_disabled?
         end
       ensure
