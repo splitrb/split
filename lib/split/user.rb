@@ -95,7 +95,7 @@ module Split
       end
 
       def key_without_version(key)
-        key.split(/\:\d(?!\:)/)[0]
+        key.split(/\:\d(?!\:)/)[0].to_s
       end
 
       def experiments_for(name)
