@@ -140,6 +140,22 @@ describe Split::Helper do
       expect(["blue", "red"]).to include(ab_user["link_color"])
     end
 
+    it "should ignore a split_override cookie holding an array" do
+      @request = build_request(cookies: { "split_override" => '["red"]' })
+
+      alternative = ab_test("link_color", "blue", "red")
+      expect(ab_user["link_color"]).to eq(alternative)
+      expect { ab_finished("link_color") }.not_to raise_error
+    end
+
+    it "should ignore a split_override cookie holding null" do
+      @request = build_request(cookies: { "split_override" => "null" })
+
+      alternative = ab_test("link_color", "blue", "red")
+      expect(ab_user["link_color"]).to eq(alternative)
+      expect { ab_finished("link_color") }.not_to raise_error
+    end
+
     it "should not store the split when a param forced alternative" do
       @params = { "ab_test" => { "link_color" => "blue" } }
       expect(ab_user).not_to receive(:[]=)

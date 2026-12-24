@@ -129,7 +129,7 @@ module Split
 
       if request.cookies && request.cookies.key?(Split::OVERRIDE_COOKIE_NAME)
         experiments = JSON.parse(request.cookies[Split::OVERRIDE_COOKIE_NAME]) rescue {}
-        experiments[experiment_name]
+        experiments[experiment_name] if experiments.is_a?(Hash)
       end
     end
 
