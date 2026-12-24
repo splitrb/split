@@ -407,6 +407,13 @@ describe Split::Dashboard do
     expect(experiment.winner.name).to eq("red")
   end
 
+  it "should not mark an unknown alternative as the winner" do
+    post "/experiment?experiment=#{experiment.name}", alternative: "pink"
+
+    expect(last_response.status).to eq(400)
+    expect(experiment.winner).to be_nil
+  end
+
   it "should not mark a winner when the experiment does not exist" do
     post "/experiment?experiment=invalid_experiment", alternative: "red"
 

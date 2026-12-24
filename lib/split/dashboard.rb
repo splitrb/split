@@ -66,7 +66,7 @@ module Split
 
     post "/experiment" do
       @experiment = find_experiment
-      @alternative = Split::Alternative.new(params[:alternative], params[:experiment])
+      @alternative = @experiment[params[:alternative]] || halt(400)
       @experiment.winner = @alternative.name
       redirect url("/")
     end
