@@ -47,6 +47,18 @@ describe Split::Dashboard do
     expect(last_response).to be_ok
   end
 
+  describe "pagination params" do
+    before { experiment }
+
+    ["per=0", "per=-1", "per=abc", "per=#{2**64}", "per[]=1", "page=0", "page=-1", "page=#{2**64}", "page[]=1"].each do |query|
+      it "renders the page with #{query}" do
+        get "/?#{query}"
+
+        expect(last_response).to be_ok
+      end
+    end
+  end
+
   context "start experiment manually" do
     before do
       Split.configuration.start_manually = true

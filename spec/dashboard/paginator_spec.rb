@@ -34,5 +34,17 @@ describe Split::DashboardPaginator do
         expect(result).to eql [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
       end
     end
+
+    let(:pagination_overflow) { 2**64 }
+
+    it "returns the whole collection when per is larger than an array index" do
+      result = Split::DashboardPaginator.new(collection, 1, pagination_overflow).paginate
+      expect(result).to eql collection
+    end
+
+    it "returns an empty page when the page number is larger than an array index" do
+      result = Split::DashboardPaginator.new(collection, pagination_overflow, 5).paginate
+      expect(result).to eql []
+    end
   end
 end

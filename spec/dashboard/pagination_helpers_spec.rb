@@ -26,6 +26,16 @@ describe Split::DashboardPaginationHelpers do
         expect(pagination_per).to eql 5
       end
     end
+
+    ["0", "-5", "abc", "", ["5"], { "a" => "5" }].each do |value|
+      context "when params[:per] is #{value.inspect}" do
+        let(:params) { Hash[per: value] }
+
+        it "returns the default" do
+          expect(pagination_per).to eql 10
+        end
+      end
+    end
   end
 
   describe "#page_number" do
@@ -42,6 +52,16 @@ describe Split::DashboardPaginationHelpers do
 
       it "returns 2" do
         expect(page_number).to eql 2
+      end
+    end
+
+    ["0", "-5", "abc", "", ["5"], { "a" => "5" }].each do |value|
+      context "when params[:page] is #{value.inspect}" do
+        let(:params) { Hash[page: value] }
+
+        it "returns 1" do
+          expect(page_number).to eql 1
+        end
       end
     end
   end

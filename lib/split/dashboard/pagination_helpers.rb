@@ -6,11 +6,11 @@ module Split
   module DashboardPaginationHelpers
     def pagination_per
       default_per_page = Split.configuration.dashboard_pagination_default_per_page
-      @pagination_per ||= (params[:per] || default_per_page).to_i
+      @pagination_per ||= pagination_param(params[:per], default_per_page.to_i)
     end
 
     def page_number
-      @page_number ||= (params[:page] || 1).to_i
+      @page_number ||= pagination_param(params[:page], 1)
     end
 
     def paginated(collection)
@@ -30,6 +30,11 @@ module Split
     end
 
     private
+      def pagination_param(value, default)
+        value = value.to_s.to_i
+        value.positive? ? value : default
+      end
+
       def show_first_page_tag?
         page_number > 2
       end
