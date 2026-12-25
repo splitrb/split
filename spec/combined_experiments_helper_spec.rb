@@ -54,5 +54,17 @@ describe Split::CombinedExperimentsHelper do
 
       expect(ab_combined_test("combined_exp_1")).to eq("test-alt")
     end
+
+    context "with the real ab_test" do
+      include Split::Helper
+
+      it "starts all sub experiments with the same alternative" do
+        alternative = ab_combined_test("combined_exp_1")
+
+        expect(["control", "test-alt"]).to include(alternative)
+        expect(ab_user["exp_1_click"]).to eq(alternative)
+        expect(ab_user["exp_1_scroll"]).to eq(alternative)
+      end
+    end
   end
 end

@@ -522,6 +522,12 @@ describe Split::Experiment do
       experiment.save
       expect(experiment_with_weight.alternatives.map(&:weight)).to eq([1, 2])
     end
+
+    it "should work with all weights in a single hash" do
+      experiment = Split::ExperimentCatalog.find_or_create("link_color", { "blue" => 1, "red" => 2 })
+      expect(experiment.alternatives.map(&:name)).to eq(["blue", "red"])
+      expect(experiment.alternatives.map(&:weight)).to eq([1, 2])
+    end
   end
 
   describe "specifying goals" do
