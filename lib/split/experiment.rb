@@ -66,7 +66,7 @@ module Split
 
       if alts.length == 1
         if alts[0].is_a? Hash
-          alts[0].map! { |k, v| { k => v } }
+          alts = alts[0].map { |k, v| { k => v } }
         end
       end
 
