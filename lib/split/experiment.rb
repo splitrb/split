@@ -284,7 +284,7 @@ module Split
     def can_calculate_winning_alternatives?
       self.alternatives.all? do |alternative|
         participants = alternative.participant_count
-        participants >= 0 && participants >= alternative.completed_count
+        participants >= 0 && [nil, *goals].all? { |goal| participants >= alternative.completed_count(goal) }
       end
     end
 
