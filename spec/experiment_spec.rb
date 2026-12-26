@@ -56,6 +56,28 @@ describe Split::Experiment do
       expect(Split::ExperimentCatalog.find("basket_text").start_time).to be_nil
     end
 
+    it "should know its start time when started after reading it" do
+      experiment_start_time = Time.at(1372167761)
+      allow(Time).to receive(:now).and_return(experiment_start_time)
+      allow(Split.configuration).to receive(:start_manually).and_return(true)
+      experiment.save
+
+      expect { experiment.start }.to change { experiment.start_time }.from(nil).to(experiment_start_time)
+    end
+
+    it "should save resettable every time it changes" do
+      experiment.save
+      found = Split::ExperimentCatalog.find("basket_text")
+
+      found.resettable = false
+      found.save
+      expect(Split::ExperimentCatalog.find("basket_text").resettable).to be false
+
+      found.resettable = true
+      found.save
+      expect(Split::ExperimentCatalog.find("basket_text").resettable).to be true
+    end
+
     it "should save the selected algorithm to redis" do
       experiment_algorithm = Split::Algorithms::Whiplash
       experiment.algorithm = experiment_algorithm
