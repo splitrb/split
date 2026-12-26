@@ -6,7 +6,7 @@ module Split
   module DashboardPaginationHelpers
     def pagination_per
       default_per_page = Split.configuration.dashboard_pagination_default_per_page
-      @pagination_per ||= pagination_param(params[:per], default_per_page.to_i)
+      @pagination_per ||= pagination_param(params[:per], default_per_page)
     end
 
     def page_number

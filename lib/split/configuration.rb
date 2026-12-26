@@ -2,6 +2,8 @@
 
 module Split
   class Configuration
+    DEFAULT_DASHBOARD_PAGINATION_PER_PAGE = 10
+
     attr_accessor :ignore_ip_addresses
     attr_accessor :ignore_filter
     attr_accessor :db_failover
@@ -28,11 +30,11 @@ module Split
     attr_accessor :beta_probability_simulations
     attr_accessor :winning_alternative_recalculation_interval
     attr_accessor :redis
-    attr_accessor :dashboard_pagination_default_per_page
     attr_accessor :dashboard_calculate_winning_alternatives
     attr_accessor :cache
 
     attr_reader :experiments
+    attr_reader :dashboard_pagination_default_per_page
 
     attr_writer :bots
     attr_writer :robot_regex
@@ -113,6 +115,14 @@ module Split
         "ZyBorg" => "Zyborg? Hmmm....",
         "ELB-HealthChecker" => "ELB Health Check"
       }
+    end
+
+    def dashboard_pagination_default_per_page=(per_page)
+      @dashboard_pagination_default_per_page = per_page.to_i
+      return if @dashboard_pagination_default_per_page.positive?
+
+      warn "Split: dashboard_pagination_default_per_page must be greater than 0, using #{DEFAULT_DASHBOARD_PAGINATION_PER_PAGE}"
+      @dashboard_pagination_default_per_page = DEFAULT_DASHBOARD_PAGINATION_PER_PAGE
     end
 
     def experiments=(experiments)
@@ -234,7 +244,7 @@ module Split
       @beta_probability_simulations = 10000
       @winning_alternative_recalculation_interval = 60 * 60 * 24 # 1 day
       @redis = ENV.fetch(ENV.fetch("REDIS_PROVIDER", "REDIS_URL"), "redis://localhost:6379")
-      @dashboard_pagination_default_per_page = 10
+      @dashboard_pagination_default_per_page = DEFAULT_DASHBOARD_PAGINATION_PER_PAGE
       @dashboard_calculate_winning_alternatives = true
     end
 

@@ -251,4 +251,22 @@ describe Split::Configuration do
       expect(@config.persistence_cookie_domain).to eq(".acme.com")
     end
   end
+
+  describe "#dashboard_pagination_default_per_page=" do
+    it "defaults to 10" do
+      expect(@config.dashboard_pagination_default_per_page).to eq(10)
+    end
+
+    it "converts the value to an integer" do
+      @config.dashboard_pagination_default_per_page = "25"
+      expect(@config.dashboard_pagination_default_per_page).to eq(25)
+    end
+
+    [0, -5, nil, "abc"].each do |value|
+      it "warns and uses the default for #{value.inspect}" do
+        expect { @config.dashboard_pagination_default_per_page = value }.to output(/must be greater than 0/).to_stderr
+        expect(@config.dashboard_pagination_default_per_page).to eq(10)
+      end
+    end
+  end
 end
