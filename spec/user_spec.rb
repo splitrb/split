@@ -57,6 +57,21 @@ describe Split::User do
       expect(@subject.keys).to be_empty
     end
 
+    it "removes key if experiment has been deleted" do
+      Split::ExperimentCatalog.find_or_create("link_color", "red", "blue").delete
+
+      @subject.cleanup_old_experiments!
+      expect(@subject.keys).to be_empty
+    end
+
+    it "removes key if experiment waits for its manual start" do
+      Split.configuration.start_manually = true
+      Split::ExperimentCatalog.find_or_create("link_color", "red", "blue")
+
+      @subject.cleanup_old_experiments!
+      expect(@subject.keys).to be_empty
+    end
+
     it "removes key if experiment has not started yet" do
       expect(Split::ExperimentCatalog.find("link_color")).to be_nil
       @subject.cleanup_old_experiments!

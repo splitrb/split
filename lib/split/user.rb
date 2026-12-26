@@ -19,15 +19,17 @@ module Split
       names = keys.map { |key| key_without_version(key) }
 
       unless names.empty?
-        winners, start_times = Split.redis.pipelined do |pipe|
+        winners, start_times, existing_names = Split.redis.pipelined do |pipe|
           pipe.hmget(:experiment_winner, *names)
           pipe.hmget(:experiment_start_times, *names)
+          pipe.smembers(:experiments)
         end
 
         keys.each_with_index do |key, index|
           has_winner = !winners[index].nil?
           not_started = start_times[index].nil?
-          if has_winner || not_started
+          deleted = !existing_names.include?(names[index])
+          if has_winner || not_started || deleted
             user.delete key
             user.delete Experiment.finished_key(key)
           end
