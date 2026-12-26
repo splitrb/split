@@ -991,6 +991,17 @@ describe Split::Helper do
       expect(ab_user["link_color:1"]).to eq(new_alternative_name)
     end
 
+    it "should let a user who finished an older version take part again" do
+      ab_test("link_color", "blue", "red")
+      ab_finished("link_color", reset: false)
+
+      experiment.reset
+      new_alternative_name = ab_test("link_color", "blue", "red")
+
+      expect(ab_user.keys).to eq(["link_color:1"])
+      expect(Split::Alternative.new(new_alternative_name, "link_color").participant_count).to eq(1)
+    end
+
     it "should only count completion of users on the current version" do
       alternative_name = ab_test("link_color", "blue", "red")
       expect(ab_user["link_color"]).to eq(alternative_name)
