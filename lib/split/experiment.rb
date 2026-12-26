@@ -99,6 +99,7 @@ module Split
          stored_data[:algorithm] != algorithm.to_s
         redis.hmset(experiment_config_key, :resettable, resettable.to_s,
                                            :algorithm, algorithm.to_s)
+        @redis_storage.reload
       end
       self
     end
@@ -180,7 +181,8 @@ module Split
     end
 
     def start
-      redis.hset(:experiment_start_times, @name, Time.now.to_i)
+      @start_time = Time.now
+      redis.hset(:experiment_start_times, @name, @start_time.to_i)
     end
 
     def start_time
@@ -261,6 +263,7 @@ module Split
       Split.configuration.on_before_experiment_delete.call(self)
       if Split.configuration.start_manually
         redis.hdel(:experiment_start_times, @name)
+        @start_time = nil
       end
       reset_winner
       redis.srem(:experiments, name)

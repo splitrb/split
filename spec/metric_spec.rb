@@ -27,5 +27,33 @@ describe Split::Metric do
       metric.save
       expect(Split::Metric.possible_experiments("purchase")).to include(experiment1, experiment2)
     end
+
+    context "with a metric from the configuration" do
+      let(:experiment) { Split::ExperimentCatalog.find("color") }
+
+      before do
+        Split.configuration.experiments = {
+          color: { alternatives: ["red", "blue"], metric: :purchase }
+        }
+        Split::ExperimentCatalog.find_or_create("color")
+      end
+
+      it "should notice a winner chosen after a previous lookup" do
+        expect { experiment.winner = "red" }
+          .to change { Split::Metric.possible_experiments("purchase").first.has_winner? }.from(false).to(true)
+      end
+
+      it "should notice an experiment reopened after a previous lookup" do
+        experiment.winner = "red"
+
+        expect { experiment.reset_winner }
+          .to change { Split::Metric.possible_experiments("purchase").first.has_winner? }.from(true).to(false)
+      end
+
+      it "should notice an experiment reset after a previous lookup" do
+        expect { experiment.reset }
+          .to change { Split::Metric.possible_experiments("purchase").first.key }.from("color").to("color:1")
+      end
+    end
   end
 end

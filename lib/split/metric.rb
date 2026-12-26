@@ -31,7 +31,8 @@ module Split
     def self.load_from_configuration(name)
       metrics = Split.configuration.metrics
       if metrics && metrics[name]
-        Split::Metric.new(experiments: metrics[name], name: name)
+        experiments = metrics[name].map { |experiment| Split::Experiment.new(experiment.name) }
+        Split::Metric.new(experiments: experiments, name: name)
       else
         nil
       end
