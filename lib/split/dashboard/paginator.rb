@@ -9,9 +9,10 @@ module Split
     end
 
     def paginate
-      to = @page_number * @per
-      from = to - @per
-      @collection[from...to]
+      from = (@page_number - 1) * @per
+      return [] if from >= @collection.length
+
+      @collection[from, [@per, @collection.length].min]
     end
   end
 end
