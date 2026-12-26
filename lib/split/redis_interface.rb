@@ -15,6 +15,8 @@ module Split
           multi.rpush(tmp_list, list_values)
           multi.rename(tmp_list, list_name)
         end
+      else
+        redis.del(list_name)
       end
 
       list_values

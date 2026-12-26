@@ -29,6 +29,14 @@ describe Split::RedisInterface do
         expect(Split.redis.llen(list_name)).to eq 1
       end
     end
+
+    context "list is overwritten with an empty one" do
+      specify do
+        persist_list
+        expect(interface.persist_list(list_name, [])).to eq []
+        expect(Split.redis.exists?(list_name)).to be false
+      end
+    end
   end
 
   describe "#add_to_set" do

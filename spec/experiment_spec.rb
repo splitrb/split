@@ -495,6 +495,16 @@ describe Split::Experiment do
       end
     end
 
+    context "when all goals are removed" do
+      it "should only reset once" do
+        Split::ExperimentCatalog.find_or_create({ "link_color" => ["purchase"] }, "blue", "red")
+
+        2.times { Split::ExperimentCatalog.find_or_create("link_color", "blue", "red") }
+
+        expect(Split::ExperimentCatalog.find("link_color").version).to eq(1)
+      end
+    end
+
     context "when experiment configuration is changed" do
       let(:reset_manually) { false }
 
