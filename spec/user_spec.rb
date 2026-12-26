@@ -25,6 +25,7 @@ describe Split::User do
     let(:user_keys) do
       {
         experiment_version => "blue",
+        "#{experiment_version}:finished" => true,
         second_experiment_version => "red",
         third_experiment_version => "yellow"
       }
@@ -34,6 +35,10 @@ describe Split::User do
 
     it "removes key if old experiment is found" do
       expect(@subject.keys).not_to include(experiment_version)
+    end
+
+    it "removes the finished key of the old experiment" do
+      expect(@subject.keys).not_to include("#{experiment_version}:finished")
     end
 
     it "does not remove other keys" do
