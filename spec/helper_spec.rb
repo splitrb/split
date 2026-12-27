@@ -210,6 +210,13 @@ describe Split::Helper do
       expect(small.participant_count).to eq(0)
     end
 
+    it "should keep the alternative of an experiment with regexp characters in its name" do
+      2.times do
+        expect(ab_test("Which button?", { "blue" => 0 }, { "red" => 1 })).to eq("red")
+        ab_finished("Which button?", reset: false)
+      end
+    end
+
     it "should let a user participate in many experiment with allow_multiple_experiments option" do
       Split.configure do |config|
         config.allow_multiple_experiments = true

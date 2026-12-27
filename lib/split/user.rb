@@ -87,7 +87,7 @@ module Split
 
     private
       def keys_without_experiment(keys, experiment_key)
-        keys.reject { |k| k.match(Regexp.new("^#{experiment_key}(:finished)?$")) }
+        keys.reject { |k| k.delete_suffix(":finished") == experiment_key }
       end
 
       def keys_without_finished(keys)
