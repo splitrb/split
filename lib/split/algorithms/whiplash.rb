@@ -13,7 +13,7 @@ module Split
 
         private
           def arm_guess(participants, completions)
-            a = [participants, 0].max
+            a = [completions, 0].max
             b = [participants-completions, 0].max
             Split::Algorithms.beta_distribution_rng(a + fairness_constant, b + fairness_constant)
           end
