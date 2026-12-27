@@ -8,8 +8,8 @@ Want to contribute to Split? That's great! Here are a couple of guidelines that 
 * [Setup instructions](#setup-instructions)
 * [Reporting a bug](#reporting-a-bug)
 * [Contributing to an existing issue](#contributing-to-an-existing-issue)
-* [Our labels](#our-labels)
-* [Additional info](#additional-info)
+  * [Finding an issue to work on](#finding-an-issue-to-work-on)
+  * [Making your contribution](#making-your-contribution)
 
 ## Contribution workflow
 
