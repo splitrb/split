@@ -653,6 +653,22 @@ describe Split::Experiment do
       expect(experiment.calc_winning_alternatives).to be nil
     end
 
+    it "should calculate again after a reset, even if already calculated today" do
+      experiment = Split::ExperimentCatalog.find_or_create("scientists", "einstein", "bohr")
+      einstein, bohr = experiment.alternatives
+      [einstein, bohr].each { |alternative| alternative.participant_count = 1000 }
+      einstein.set_completed_count(50)
+      bohr.set_completed_count(150)
+      experiment.calc_winning_alternatives
+      expect(bohr.p_winner).to be > 0.99
+
+      experiment.reset
+      experiment.calc_winning_alternatives
+
+      expect(einstein.p_winner).to be_within(0.04).of(0.50)
+      expect(bohr.p_winner).to be_within(0.04).of(0.50)
+    end
+
     it "reads only the recalculation timestamp when the interval has not elapsed" do
       experiment = Split::ExperimentCatalog.find_or_create({ "link_color4" => ["purchase"] }, "blue", "red", "green")
       experiment.calc_winning_alternatives

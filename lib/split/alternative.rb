@@ -167,11 +167,12 @@ module Split
     end
 
     def reset
-      Split.redis.hmset key, "participant_count", 0, "completed_count", 0, "recorded_info", ""
+      Split.redis.hmset key, "participant_count", 0, "completed_count", 0, "p_winner", 0.0, "recorded_info", ""
       unless goals.empty?
         goals.each do |g|
           field = "completed_count:#{g}"
           Split.redis.hset key, field, 0
+          set_p_winner(0, g)
         end
       end
     end
