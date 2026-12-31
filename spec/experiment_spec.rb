@@ -656,7 +656,8 @@ describe Split::Experiment do
     it "should calculate again after a reset, even if already calculated today" do
       experiment = Split::ExperimentCatalog.find_or_create("scientists", "einstein", "bohr")
       einstein, bohr = experiment.alternatives
-      [einstein, bohr].each { |alternative| alternative.participant_count = 1000 }
+      einstein.participant_count = 1000
+      bohr.participant_count = 1000
       einstein.set_completed_count(50)
       bohr.set_completed_count(150)
       experiment.calc_winning_alternatives

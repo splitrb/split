@@ -255,8 +255,7 @@ module Split
       Split.configuration.on_before_experiment_reset.call(self)
       alternatives.each(&:reset)
       reset_winner
-      # Let the winning probabilities be calculated again before the interval has elapsed.
-      redis.hdel(experiment_config_key, :calc_time)
+      self.calc_time = 0
       Split.configuration.on_experiment_reset.call(self)
       increment_version
     end
