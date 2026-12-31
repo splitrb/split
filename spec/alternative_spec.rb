@@ -154,11 +154,17 @@ describe Split::Alternative do
     alternative.set_completed_count(4, goal1)
     alternative.set_completed_count(5, goal2)
     alternative.set_completed_count(6)
+    alternative.set_p_winner(0.9)
+    alternative.set_p_winner(0.8, goal1)
+    alternative.set_p_winner(0.7, goal2)
     alternative.reset
     expect(alternative.participant_count).to eq(0)
     expect(alternative.completed_count(goal1)).to eq(0)
     expect(alternative.completed_count(goal2)).to eq(0)
     expect(alternative.completed_count).to eq(0)
+    expect(alternative.p_winner).to eq(0)
+    expect(alternative.p_winner(goal1)).to eq(0)
+    expect(alternative.p_winner(goal2)).to eq(0)
   end
 
   it "should know if it is the control of an experiment" do
