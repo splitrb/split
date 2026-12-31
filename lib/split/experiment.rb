@@ -477,8 +477,14 @@ module Split
         stored_data = @redis_storage.load
 
         stored_data[:alternatives].map(&:to_s) != @alternatives.map(&:to_s) ||
-          stored_data[:goals] != @goals ||
-          stored_data[:metadata] != @metadata
+          stored_data[:goals] != @goals.map(&:to_s) ||
+          stored_data[:metadata] != metadata_as_stored
+      end
+
+      # Redis holds goals as strings and metadata as JSON, so the configured values
+      # are converted the same way before being compared with the stored ones.
+      def metadata_as_stored
+        JSON.parse(@metadata.to_json) if @metadata
       end
 
       def goals_collection
