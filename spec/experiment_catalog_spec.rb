@@ -52,6 +52,25 @@ describe Split::ExperimentCatalog do
     end
   end
 
+  describe ".find!" do
+    it "returns a registered experiment" do
+      subject.find_or_create("basket_text", "blue", "red")
+
+      expect(subject.find!("basket_text").name).to eq("basket_text")
+    end
+
+    it "returns nil when the experiment does not exist" do
+      expect(subject.find!("non_existent_experiment")).to be_nil
+    end
+
+    it "returns nil when the experiment is no longer registered" do
+      subject.find_or_create("basket_text", "blue", "red")
+      Split.redis.srem(:experiments, "basket_text")
+
+      expect(subject.find!("basket_text")).to be_nil
+    end
+  end
+
   describe ".all" do
     it "returns every registered experiment" do
       subject.find_or_create("link_color", "blue", "red")

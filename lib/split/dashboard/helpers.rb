@@ -9,6 +9,10 @@ module Split
       Rack::Utils.escape_html(text)
     end
 
+    def find_experiment
+      Split::ExperimentCatalog.find!(params[:experiment].to_s) || halt(404)
+    end
+
     def active_overrides
       raw = request.cookies[Split::OVERRIDE_COOKIE_NAME]
       return {} if raw.nil? || raw.empty?
