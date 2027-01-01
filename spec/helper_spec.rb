@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require "action_controller"
 
 # TODO change some of these tests to use Rack::Test
 
@@ -121,6 +122,12 @@ describe Split::Helper do
       expect(alternative).to eq("red")
     end
 
+    it "should allow the alternative to be forced by Rails params" do
+      @params = ActionController::Parameters.new("ab_test" => { "link_color" => "red" })
+
+      expect(ab_test("link_color", "blue", "red")).to eq("red")
+    end
+
     it "should not allow an arbitrary alternative" do
       @params = { "ab_test" => { "link_color" => "pink" } }
       alternative = ab_test("link_color", "blue")
@@ -138,6 +145,30 @@ describe Split::Helper do
 
       expect { ab_test("link_color", "blue", "red") }.not_to raise_error
       expect(["blue", "red"]).to include(ab_user["link_color"])
+    end
+
+    it "should ignore a split_override cookie holding an array" do
+      @request = build_request(cookies: { "split_override" => '["red"]' })
+
+      alternative = ab_test("link_color", "blue", "red")
+      expect(ab_user["link_color"]).to eq(alternative)
+      expect { ab_finished("link_color") }.not_to raise_error
+    end
+
+    it "should ignore a split_override cookie holding null" do
+      @request = build_request(cookies: { "split_override" => "null" })
+
+      alternative = ab_test("link_color", "blue", "red")
+      expect(ab_user["link_color"]).to eq(alternative)
+      expect { ab_finished("link_color") }.not_to raise_error
+    end
+
+    it "should ignore an ab_test param that is not a hash" do
+      @params = { "ab_test" => ["red"] }
+
+      alternative = ab_test("link_color", "blue", "red")
+      expect(ab_user["link_color"]).to eq(alternative)
+      expect { ab_finished("link_color") }.not_to raise_error
     end
 
     it "should not store the split when a param forced alternative" do
@@ -356,6 +387,18 @@ describe Split::Helper do
     end
   end
 
+  describe "override_present?" do
+    it "is true when the experiment has an override" do
+      @params = { "ab_test" => { "link_color" => "red" } }
+
+      expect(override_present?("link_color")).to be(true)
+    end
+
+    it "is false when the experiment has no override" do
+      expect(override_present?("link_color")).to be(false)
+    end
+  end
+
   describe "ab_finished" do
     context "for an experiment that the user participates in" do
       before(:each) do
@@ -424,6 +467,16 @@ describe Split::Helper do
 
       context "when an override is present for the experiment" do
         it "should not increment the completed counter" do
+          @params = { "ab_test" => { @experiment_name => @alternative_name } }
+
+          expect {
+            ab_finished(@experiment_name)
+          }.not_to change { Split::Alternative.new(@alternative_name, @experiment_name).completed_count }
+        end
+
+        it "should not increment the completed counter when the experiment is versioned" do
+          @experiment.increment_version
+          @alternative_name = ab_test(@experiment_name, *@alternatives)
           @params = { "ab_test" => { @experiment_name => @alternative_name } }
 
           expect {
@@ -1114,6 +1167,16 @@ describe Split::Helper do
               expect(ab_test("link_color", "blue", "red") do |alternative|
                 "shared/#{alternative}"
               end).to eq("shared/red")
+            end
+
+            it "should use the first alternative when the param is an unknown alternative" do
+              @params = { "ab_test" => { "link_color" => "pink" } }
+              expect(ab_test("link_color", "blue", "red")).to eq("blue")
+            end
+
+            it "should use the first alternative when the cookie holds an unknown alternative" do
+              @request = build_request(cookies: { "split_override" => { "link_color" => "pink" }.to_json })
+              expect(ab_test("link_color", "blue", "red")).to eq("blue")
             end
           end
         end

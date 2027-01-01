@@ -98,6 +98,15 @@ describe Split::User do
       end
     end
 
+    context "with keys holding no experiment name" do
+      let(:user_keys) { { "" => "blue", ":1" => "blue" } }
+
+      it "removes the keys" do
+        @subject.cleanup_old_experiments!
+        expect(@subject.keys).to be_empty
+      end
+    end
+
     context "when already cleaned up" do
       before do
         @subject.cleanup_old_experiments!

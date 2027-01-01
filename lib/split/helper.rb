@@ -25,7 +25,7 @@ module Split
         Split.configuration.db_failover_on_db_error.call(e)
 
         if Split.configuration.db_failover_allow_parameter_override
-          alternative = override_alternative(experiment.name) if override_present?(experiment.name)
+          alternative = experiment[override_alternative(experiment.name)]&.name
           alternative = control_variable(experiment.control) if split_generically_disabled?
         end
       ensure
@@ -76,7 +76,7 @@ module Split
 
       if experiments.any?
         experiments.each do |experiment|
-          next if override_present?(experiment.key)
+          next if override_present?(experiment.name)
           finish_experiment(experiment, options.merge(goals: goals))
         end
       end
@@ -113,7 +113,7 @@ module Split
     end
 
     def override_present?(experiment_name)
-      override_alternative_by_params(experiment_name) || override_alternative_by_cookies(experiment_name)
+      !!override_alternative(experiment_name)
     end
 
     def override_alternative(experiment_name)
@@ -121,7 +121,10 @@ module Split
     end
 
     def override_alternative_by_params(experiment_name)
-      params_present? && params[OVERRIDE_PARAM_NAME] && params[OVERRIDE_PARAM_NAME][experiment_name]
+      return unless params_present?
+
+      experiments = params[OVERRIDE_PARAM_NAME]
+      experiments[experiment_name] if experiments.respond_to?(:key?)
     end
 
     def override_alternative_by_cookies(experiment_name)
@@ -129,7 +132,7 @@ module Split
 
       if request.cookies && request.cookies.key?(Split::OVERRIDE_COOKIE_NAME)
         experiments = JSON.parse(request.cookies[Split::OVERRIDE_COOKIE_NAME]) rescue {}
-        experiments[experiment_name]
+        experiments[experiment_name] if experiments.is_a?(Hash)
       end
     end
 
