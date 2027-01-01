@@ -474,6 +474,16 @@ describe Split::Helper do
           }.not_to change { Split::Alternative.new(@alternative_name, @experiment_name).completed_count }
         end
 
+        it "should not increment the completed counter when the experiment is versioned" do
+          @experiment.increment_version
+          @alternative_name = ab_test(@experiment_name, *@alternatives)
+          @params = { "ab_test" => { @experiment_name => @alternative_name } }
+
+          expect {
+            ab_finished(@experiment_name)
+          }.not_to change { Split::Alternative.new(@alternative_name, @experiment_name).completed_count }
+        end
+
         it "should not touch the user's participation" do
           @params = { "ab_test" => { @experiment_name => @alternative_name } }
 

@@ -76,7 +76,7 @@ module Split
 
       if experiments.any?
         experiments.each do |experiment|
-          next if override_present?(experiment.key)
+          next if override_present?(experiment.name)
           finish_experiment(experiment, options.merge(goals: goals))
         end
       end
