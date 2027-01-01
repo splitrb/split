@@ -505,6 +505,47 @@ describe Split::Experiment do
       end
     end
 
+    context "when the configuration holds values that Redis returns differently" do
+      def save_twice_with(options)
+        Split.configuration.experiments = { link_color: { alternatives: %w(blue red) }.merge(options) }
+        Split::ExperimentCatalog.find_or_create("link_color")
+        Split::Alternative.new("blue", "link_color").increment_participation
+        Split::ExperimentCatalog.find_or_create("link_color")
+      end
+
+      def expect_no_reset
+        expect(Split::ExperimentCatalog.find("link_color").version).to eq(0)
+        expect(Split::Alternative.new("blue", "link_color").participant_count).to eq(1)
+      end
+
+      it "does not reset an experiment with symbol goals" do
+        save_twice_with(goals: [:purchase, :refund])
+        expect_no_reset
+      end
+
+      it "does not reset an experiment with symbol keys in its metadata" do
+        save_twice_with(metadata: { "blue" => { text: "Hi" }, "red" => { text: "Bye" } })
+        expect_no_reset
+      end
+
+      it "does not reset an experiment with symbol values in its metadata" do
+        save_twice_with(metadata: { "blue" => :large, "red" => :small })
+        expect_no_reset
+      end
+
+      it "still resets when a symbol goal or a metadata value is changed" do
+        save_twice_with(goals: [:purchase], metadata: { "blue" => { text: "Hi" } })
+
+        Split.configuration.experiments = { link_color: { alternatives: %w(blue red), goals: [:refund], metadata: { "blue" => { text: "Hi" } } } }
+        Split::ExperimentCatalog.find_or_create("link_color")
+        expect(Split::ExperimentCatalog.find("link_color").version).to eq(1)
+
+        Split.configuration.experiments = { link_color: { alternatives: %w(blue red), goals: [:refund], metadata: { "blue" => { text: "Hello" } } } }
+        Split::ExperimentCatalog.find_or_create("link_color")
+        expect(Split::ExperimentCatalog.find("link_color").version).to eq(2)
+      end
+    end
+
     context "when experiment configuration is changed" do
       let(:reset_manually) { false }
 
