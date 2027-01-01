@@ -387,6 +387,18 @@ describe Split::Helper do
     end
   end
 
+  describe "override_present?" do
+    it "is true when the experiment has an override" do
+      @params = { "ab_test" => { "link_color" => "red" } }
+
+      expect(override_present?("link_color")).to be(true)
+    end
+
+    it "is false when the experiment has no override" do
+      expect(override_present?("link_color")).to be(false)
+    end
+  end
+
   describe "ab_finished" do
     context "for an experiment that the user participates in" do
       before(:each) do

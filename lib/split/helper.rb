@@ -113,7 +113,7 @@ module Split
     end
 
     def override_present?(experiment_name)
-      override_alternative_by_params(experiment_name) || override_alternative_by_cookies(experiment_name)
+      !!override_alternative(experiment_name)
     end
 
     def override_alternative(experiment_name)
