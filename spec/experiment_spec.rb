@@ -394,6 +394,33 @@ describe Split::Experiment do
     end
   end
 
+  describe "algorithm stored in redis" do
+    let(:custom_algorithm) { stub_const("CustomAlgorithm", Module.new) }
+
+    it "falls back to the default algorithm when it is not configured" do
+      experiment.algorithm = custom_algorithm
+      experiment.save
+
+      expect(Split::ExperimentCatalog.find("link_color").algorithm).to eq(Split::Algorithms::WeightedSample)
+    end
+
+    it "falls back to the default algorithm when it no longer exists" do
+      experiment.algorithm = custom_algorithm
+      experiment.save
+      hide_const("CustomAlgorithm")
+
+      expect(Split::ExperimentCatalog.find("link_color").algorithm).to eq(Split::Algorithms::WeightedSample)
+    end
+
+    it "is not rewritten when it has not changed" do
+      Split.configuration.algorithm = custom_algorithm
+      experiment.save
+
+      expect(Split.redis).to_not receive(:hmset)
+      new_experiment.save
+    end
+  end
+
   describe "algorithm" do
     let(:experiment) { Split::ExperimentCatalog.find_or_create("link_color", "blue", "red", "green") }
 
