@@ -141,6 +141,8 @@ module Split
     end
 
     def record_extra_info(k, value = 1)
+      # The saved keys are strings, as they are read back from JSON
+      k = k.to_s
       @recorded_info = self.extra_info || {}
 
       if value.kind_of?(Numeric)
