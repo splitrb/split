@@ -314,6 +314,12 @@ describe Split::Alternative do
       expect(alternative.extra_info["signup"]).to eql(3)
     end
 
+    it "adds value to saved key's value if the key is a symbol" do
+      alternative.record_extra_info(:signup, 1)
+      alternative.record_extra_info(:signup, 2)
+      expect(alternative.extra_info).to eql({ "signup" => 3 })
+    end
+
     it "sets saved's key value to the second argument if it's a string" do
       alternative.record_extra_info("signup", "Value 1")
       expect(alternative.extra_info["signup"]).to eql("Value 1")
